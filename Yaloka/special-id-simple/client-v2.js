@@ -56,3 +56,82 @@ window.addEventListener('storage',()=>{if(!submitting)render()});
 setInterval(()=>{if(!submitting&&!modal){SpecialDemo.read();render()}},30000);
 $('#phone').addEventListener('click',e=>{if(submitting){e.preventDefault();e.stopImmediatePropagation()}},true);
 tab='Unique ID';render();
+
+// Special ID free-renewal UI iteration. Keeps the latest grouped fuzzy-search client intact.
+let renewalDemoState={number:null,phase:'progress',paid:0};
+function renewalCurrent(){
+ const id=own(); if(!id)return null;
+ const cfg=config(id.level); const target=Math.max(1,Math.round((cfg?.price||0)*30*0.5));
+ if(renewalDemoState.number!==id.number){
+  renewalDemoState={number:id.number,phase:'progress',paid:Math.round(target*0.6)};
+ }
+ return {id,target,paid:Math.min(renewalDemoState.paid,target),phase:renewalDemoState.phase};
+}
+(function(){
+ const style=document.createElement('style');
+ style.textContent=`
+ .renewal-sheet{padding:12px 20px 28px}
+ .renewal-title{text-align:center;font-size:18px;font-weight:700;margin:2px 0 16px;color:#30273d}
+ .renewal-card{border:1px solid #eee5f5;border-radius:15px;background:linear-gradient(145deg,#fff,#fbf8ff);padding:15px 14px;display:flex;flex-direction:column;gap:11px}
+ .renewal-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .renewal-label{font-size:13px;font-weight:700;color:#51435e}
+ .renewal-muted{font-size:11px;color:#91869a}
+ .renewal-validity{font-size:25px;font-weight:750;color:#30273d;letter-spacing:.2px}
+ .renewal-progress-value{font-size:19px;font-weight:750;color:#30273d;font-variant-numeric:tabular-nums}
+ .renewal-track{height:9px;background:#eee9f2;border-radius:20px;overflow:hidden}
+ .renewal-track>span{height:100%;display:block;background:linear-gradient(90deg,#b985ec,#9560d8);border-radius:20px}
+ .renewal-copy{font-size:12px;line-height:1.6;color:#756a7d}
+ .renewal-complete{display:inline-flex;align-items:center;gap:5px;color:#26865a;font-size:12px;font-weight:700}
+ .renewal-next{border-top:1px solid #eee7f2;padding-top:10px;margin-top:1px}
+ .renewal-topup{width:100%;border:0;border-radius:22px;padding:12px;background:linear-gradient(105deg,#ba85f3,#9c64df);color:white;font-weight:700}
+ .renewal-purchase-info{border:1px solid #eee5f2;background:#fbf8fd;border-radius:12px;padding:12px 13px;margin:0 0 15px;color:#675471;font-size:11px;line-height:1.6}
+ .renewal-purchase-info strong{display:block;font-size:13px;color:#513963;margin-bottom:7px}
+ .renewal-purchase-info ol{padding-left:17px;margin:0;display:grid;gap:5px}
+ .renewal-purchase-info .renewal-excess{border-top:1px solid #eee5f2;padding-top:7px;margin-top:8px;color:#8d7d98;font-size:10px}
+ `;
+ document.head.appendChild(style);
+})();
+const renewalBaseSheet=sheetHTML;
+sheetHTML=function(){
+ if(modal?.type==='renewal'){
+  const state=renewalCurrent(); if(!state)return '';
+  const validity=left()+(state.phase==='completed'?30:0);
+  const pct=state.phase==='completed'?100:Math.min(100,Math.floor(state.paid/state.target*100));
+  const progress=state.phase==='completed'?state.target:state.paid;
+  const taskDays=state.phase==='completed'?Math.max(0,validity-30):left();
+  return `<div class="overlay" data-overlay><div class="sheet renewal-sheet"><div class="handle"></div><div class="renewal-title">Renewal Progress</div><div class="renewal-card">
+   <div><div class="renewal-label">Special ID Validity</div><div class="renewal-validity">${validity} Days Left</div></div>
+   <div class="renewal-line"><span class="renewal-label">Free Renewal</span><span class="renewal-muted">${state.phase==='completed'?'Completed':taskDays+' Days Left'}</span></div>
+   <div class="renewal-line"><span class="renewal-progress-value">${fmt(progress)} / ${fmt(state.target)} Coins</span><span class="renewal-muted">${pct}%</span></div>
+   <div class="renewal-track"><span style="width:${pct}%"></span></div>
+   ${state.phase==='completed'
+    ? `<div class="renewal-complete">✓ Renewal completed. Your Special ID has been extended by 30 days.</div><div class="renewal-copy">Your next free renewal period will start when 30 days of validity remain.</div>`
+    : `<div class="renewal-copy">Top up ${fmt(Math.max(0,state.target-state.paid))} more Coins to extend your Special ID for another 30 days for free.</div><div class="renewal-copy">Once the target is reached, renewal is automatic. Excess top-up amount will not carry over.</div><button class="renewal-topup" data-renewal-topup>Top Up</button>`}
+  </div></div></div>`;
+ }
+ let html=renewalBaseSheet();
+ if(modal?.type==='buy'&&modal.number){
+  const level=modal.level,target=Math.max(1,Math.round((config(level)?.price||0)*30*0.5));
+  const note=`<div class="renewal-purchase-info"><strong>Special ID Validity &amp; Free Renewal · 30 Days</strong><ol><li>Your Special ID will be activated immediately and remain valid for 30 days after purchase.</li><li>Top up ${fmt(target)} Coins during the renewal period to automatically extend your Special ID for another 30 days for free.</li><li>If the renewal requirement is not met before expiration, your Special ID will expire and be released.</li></ol><div class="renewal-excess">Any excess top-up amount will not count towards the next renewal period.</div></div>`;
+  html=html.replace('</div><div class="duration">','</div>'+note+'<div class="duration">');
+ }
+ return html;
+};
+const renewalBaseBind=bind;
+bind=function(){
+ renewalBaseBind();
+ const renew=$('[data-renew]');
+ if(renew){const clone=renew.cloneNode(true);renew.replaceWith(clone);clone.addEventListener('click',()=>{renewalCurrent();modal={type:'renewal'};render()});}
+ $('[data-renewal-topup]')?.addEventListener('click',()=>{modal={type:'topup',previous:{type:'renewal'}};render()});
+ const topup=$('[data-topup]');
+ if(topup&&modal?.type==='topup'&&modal.previous?.type==='renewal'){
+  const clone=topup.cloneNode(true);topup.replaceWith(clone);
+  clone.addEventListener('click',()=>{SpecialDemo.topup();const state=renewalCurrent();if(state){renewalDemoState.paid+=1000000;if(renewalDemoState.paid>=state.target){renewalDemoState.phase='completed';}}modal={type:'renewal'};render();showToast('Demo recharge successful.')});
+ }
+};
+const renewalOriginalFinish=finishBuy;
+finishBuy=async function(snap){
+ const before=own()?.number;const result=await renewalOriginalFinish(snap);const after=own()?.number;
+ if(snap?.number&&after&&after!==before)renewalDemoState={number:after,phase:'progress',paid:0};
+ return result;
+};
