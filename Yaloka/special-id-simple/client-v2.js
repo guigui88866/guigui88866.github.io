@@ -121,7 +121,7 @@ const renewalBaseBind=bind;
 bind=function(){
  renewalBaseBind();
  const renew=$('[data-renew]');
- if(renew){const clone=renew.cloneNode(true);renew.replaceWith(clone);clone.addEventListener('click',()=>{renewalCurrent();modal={type:'renewal'};render()});}
+ if(renew){renew.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();renewalCurrent();modal={type:'renewal'};render()},true);}
  $('[data-renewal-topup]')?.addEventListener('click',()=>{modal={type:'topup',previous:{type:'renewal'}};render()});
  const topup=$('[data-topup]');
  if(topup&&modal?.type==='topup'&&modal.previous?.type==='renewal'){
