@@ -113,7 +113,7 @@ sheetHTML=function(){
   return `<div class="overlay" data-overlay><div class="sheet renewal-sheet"><div class="handle"></div><div class="renewal-title">Renewal Progress</div><div class="renewal-card">
    <div><div class="renewal-label">Current Special ID Validity</div><div class="renewal-validity">${validity} Days Left</div></div>
    <div class="renewal-line"><span class="renewal-label">Free Renewal</span>${state.phase==='completed'?'<span class="renewal-status-pill">✓ COMPLETED</span>':`<span class="renewal-countdown">${taskDays} Days Left</span>`}</div>
-   <div class="renewal-line"><span class="renewal-progress-value"><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(progress)} / ${fmt(state.target)}</span><span class="renewal-muted">${pct}%</span></div>
+   <div class="renewal-line"><span class="renewal-progress-value"><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(progress)} / ${fmt(state.target)}</span></div>
    <div class="renewal-track"><span style="width:${pct}%"></span></div>
    ${state.phase==='completed'
     ? `<div class="renewal-complete">✓ Renewal completed. Your Special ID has been extended by 30 days.</div><div class="renewal-copy">Next renewal starts in ${Math.max(0,validity-30)} days.</div>`
