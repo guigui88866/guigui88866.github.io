@@ -136,3 +136,35 @@ finishBuy=async function(snap){
  if(snap?.number&&after&&after!==before)renewalDemoState={number:after,phase:'progress',paid:0};
  return result;
 };
+
+// Renewal completion debug control is exposed in the existing Debug dialog.
+const renewalSheetWithDebug=sheetHTML;
+sheetHTML=function(){
+ let html=renewalSheetWithDebug();
+ if(modal?.type==='debug'){
+  html=html.replace('<button data-debug="expiring">模拟临近到期</button>','<button data-debug="expiring">模拟临近到期</button><button data-debug="renewal-complete">模拟续期进度已满</button>');
+ }
+ if(modal?.type==='renewal'){
+  html=html.replace('class="renewal-debug-complete" data-debug-renewal-complete>Simulate Renewal Completed</button>','');
+  if(renewalCurrent()?.phase==='completed'){
+   html=html.replace('class="renewal-card"','class="renewal-card is-completed"');
+   html=html.replace('class="renewal-muted">Completed','class="renewal-status-pill">✓ COMPLETED');
+   html=html.replace('class="renewal-complete"','class="renewal-complete-banner"');
+  }
+ }
+ return html;
+};
+const renewalDebugStateBase=debugState;
+debugState=function(mode){
+ if(mode==='renewal-complete'){
+  const state=renewalCurrent();
+  if(!state){showToast('请先模拟一个已生效的靓号。');return}
+  renewalDemoState.phase='completed';
+  renewalDemoState.paid=state.target;
+  modal={type:'renewal'};
+  render();
+  return;
+ }
+ renewalDebugStateBase(mode);
+};
+(function(){const style=document.createElement('style');style.textContent='.renewal-card.is-completed{border:1px solid #a9d9bf;background:linear-gradient(145deg,#f8fffb,#effaf3);box-shadow:0 0 0 2px rgba(46,160,100,.06)}.renewal-status-pill{display:inline-flex;align-items:center;border-radius:20px;padding:5px 9px;background:#e1f5e9;color:#247a4b;font-size:10px;font-weight:750;letter-spacing:.2px}.renewal-complete-banner{display:flex;align-items:flex-start;gap:8px;padding:10px;border-radius:10px;background:#e8f7ee;color:#26794b;font-size:12px;line-height:1.5;font-weight:650}';document.head.appendChild(style)})();
