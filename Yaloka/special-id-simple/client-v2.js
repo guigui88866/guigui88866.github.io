@@ -83,8 +83,8 @@ function renewalCurrent(){
  .renewal-label{font-size:13px;font-weight:700;color:#51435e}
  .renewal-muted{font-size:11px;color:#91869a}
  .renewal-countdown{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;background:#fff3df;color:#a66b17;font-size:10px;font-weight:750;white-space:nowrap}
- .renewal-remaining-callout{padding:10px 11px;border-radius:10px;background:#f7f1fc;border-left:3px solid #b985ec;color:#655273;font-size:12px;line-height:1.55}
- .renewal-remaining-callout strong{color:#8954c5;font-weight:800}
+ .renewal-remaining-callout{padding:10px 11px;border-radius:10px;background:#fff8eb;border-left:3px solid #e2ad50;color:#795b2d;font-size:12px;line-height:1.55}
+ .renewal-remaining-callout strong{color:#a66b17;font-weight:800}
 
  .renewal-validity{font-size:25px;font-weight:750;color:#30273d;letter-spacing:.2px}
  .renewal-progress-value{font-size:19px;font-weight:750;color:#30273d;font-variant-numeric:tabular-nums}
