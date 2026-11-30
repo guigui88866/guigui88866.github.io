@@ -88,6 +88,7 @@ function renewalCurrent(){
 
  .renewal-validity{font-size:25px;font-weight:750;color:#30273d;letter-spacing:.2px}
  .renewal-progress-value{font-size:19px;font-weight:750;color:#30273d;font-variant-numeric:tabular-nums}
+ .renewal-coin-icon{display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;vertical-align:-1px;margin-right:4px}
  .renewal-track{height:9px;background:#eee9f2;border-radius:20px;overflow:hidden}
  .renewal-track>span{height:100%;display:block;background:linear-gradient(90deg,#f4c46b,#d99a35);border-radius:20px}
  .renewal-copy{font-size:12px;line-height:1.6;color:#756a7d}
@@ -112,17 +113,17 @@ sheetHTML=function(){
   return `<div class="overlay" data-overlay><div class="sheet renewal-sheet"><div class="handle"></div><div class="renewal-title">Renewal Progress</div><div class="renewal-card">
    <div><div class="renewal-label">Current Special ID Validity</div><div class="renewal-validity">${validity} Days Left</div></div>
    <div class="renewal-line"><span class="renewal-label">Free Renewal</span>${state.phase==='completed'?'<span class="renewal-status-pill">✓ COMPLETED</span>':`<span class="renewal-countdown">${taskDays} Days Left</span>`}</div>
-   <div class="renewal-line"><span class="renewal-progress-value">${fmt(progress)} / ${fmt(state.target)} Coins</span><span class="renewal-muted">${pct}%</span></div>
+   <div class="renewal-line"><span class="renewal-progress-value"><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(progress)} / ${fmt(state.target)}</span><span class="renewal-muted">${pct}%</span></div>
    <div class="renewal-track"><span style="width:${pct}%"></span></div>
    ${state.phase==='completed'
     ? `<div class="renewal-complete">✓ Renewal completed. Your Special ID has been extended by 30 days.</div><div class="renewal-copy">Next renewal starts in ${Math.max(0,validity-30)} days.</div>`
-    : `<div class="renewal-remaining-callout">Top up <strong>${fmt(Math.max(0,state.target-state.paid))} Coins</strong> more to extend your Special ID for another 30 days for free.</div><div class="renewal-copy">Once the target is reached, renewal is automatic. Excess top-up amount will not carry over.</div><button class="renewal-topup" data-renewal-topup>Top Up</button>`}
+    : `<div class="renewal-remaining-callout">Top up <strong><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(Math.max(0,state.target-state.paid))}</strong> more to extend your Special ID for another 30 days for free.</div><div class="renewal-copy">Once the target is reached, renewal is automatic. Excess top-up amount will not carry over.</div><button class="renewal-topup" data-renewal-topup>Top Up</button>`}
   </div><button class="renewal-debug-complete" data-debug-renewal-complete>Simulate Renewal Completed</button></div></div>`;
  }
  let html=renewalBaseSheet();
  if(modal?.type==='buy'&&modal.number){
   const level=modal.level,target=Math.max(1,Math.round((config(level)?.price||0)*30*0.5));
-  const note=`<div class="renewal-purchase-info"><strong>Special ID Validity &amp; Free Renewal</strong><ol><li>Your Special ID will be activated immediately and remain valid for 30 days after purchase.</li><li>Top up ${fmt(target)} Coins during the renewal period to automatically extend your Special ID for another 30 days for free.</li><li>If the renewal requirement is not met before expiration, your Special ID will expire and be released.</li></ol></div>`;
+  const note=`<div class="renewal-purchase-info"><strong>Special ID Validity &amp; Free Renewal</strong><ol><li>Your Special ID will be activated immediately and remain valid for 30 days after purchase.</li><li>Top up <span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(target)} during the renewal period to automatically extend your Special ID for another 30 days for free.</li><li>If the renewal requirement is not met before expiration, your Special ID will expire and be released.</li></ol></div>`;
   html=html.replace('</div><div class="sheet-foot">','</div>'+note+'<div class="sheet-foot">');
  }
  return html;
