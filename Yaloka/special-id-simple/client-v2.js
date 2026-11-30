@@ -63,7 +63,7 @@ function renewalCurrent(){
  const id=own(); if(!id)return null;
  const cfg=config(id.level); const target=Math.max(1,Math.round((cfg?.price||0)*30*0.5));
  if(renewalDemoState.number!==id.number){
-  renewalDemoState={number:id.number,phase:'progress',paid:Math.round(target*0.6)};
+  renewalDemoState={number:id.number,phase:'progress',paid:0};
  }
  return {id,target,paid:Math.min(renewalDemoState.paid,target),phase:renewalDemoState.phase};
 }
@@ -83,7 +83,7 @@ function renewalCurrent(){
  .renewal-copy{font-size:12px;line-height:1.6;color:#756a7d}
  .renewal-complete{display:inline-flex;align-items:center;gap:5px;color:#26865a;font-size:12px;font-weight:700}
  .renewal-next{border-top:1px solid #eee7f2;padding-top:10px;margin-top:1px}
- .renewal-topup{width:100%;border:0;border-radius:22px;padding:12px;background:linear-gradient(105deg,#ba85f3,#9c64df);color:white;font-weight:700}
+ .renewal-topup{width:100%;border:0;border-radius:22px;padding:12px;background:linear-gradient(105deg,#ba85f3,#9c64df);color:white;font-weight:700}.renewal-debug-complete{width:100%;margin-top:10px;padding:9px 12px;border:1px dashed #b9a6c8;border-radius:10px;background:#fff;color:#8a7898;font-size:11px;font-weight:600}
  .renewal-purchase-info{border:1px solid #eee5f2;background:#fbf8fd;border-radius:12px;padding:12px 13px;margin:0 0 15px;color:#675471;font-size:11px;line-height:1.6}
  .renewal-purchase-info strong{display:block;font-size:13px;color:#513963;margin-bottom:7px}
  .renewal-purchase-info ol{padding-left:17px;margin:0;display:grid;gap:5px}
@@ -100,14 +100,14 @@ sheetHTML=function(){
   const progress=state.phase==='completed'?state.target:state.paid;
   const taskDays=state.phase==='completed'?Math.max(0,validity-30):left();
   return `<div class="overlay" data-overlay><div class="sheet renewal-sheet"><div class="handle"></div><div class="renewal-title">Renewal Progress</div><div class="renewal-card">
-   <div><div class="renewal-label">Special ID Validity</div><div class="renewal-validity">${validity} Days Left</div></div>
+   <div><div class="renewal-label">Current Special ID Validity</div><div class="renewal-validity">${validity} Days Left</div></div>
    <div class="renewal-line"><span class="renewal-label">Free Renewal</span><span class="renewal-muted">${state.phase==='completed'?'Completed':taskDays+' Days Left'}</span></div>
    <div class="renewal-line"><span class="renewal-progress-value">${fmt(progress)} / ${fmt(state.target)} Coins</span><span class="renewal-muted">${pct}%</span></div>
    <div class="renewal-track"><span style="width:${pct}%"></span></div>
    ${state.phase==='completed'
-    ? `<div class="renewal-complete">✓ Renewal completed. Your Special ID has been extended by 30 days.</div><div class="renewal-copy">Your next free renewal period will start when 30 days of validity remain.</div>`
+    ? `<div class="renewal-complete">✓ Renewal completed. Your Special ID has been extended by 30 days.</div><div class="renewal-copy">Next renewal starts in ${Math.max(0,validity-30)} days.</div>`
     : `<div class="renewal-copy">Top up ${fmt(Math.max(0,state.target-state.paid))} more Coins to extend your Special ID for another 30 days for free.</div><div class="renewal-copy">Once the target is reached, renewal is automatic. Excess top-up amount will not carry over.</div><button class="renewal-topup" data-renewal-topup>Top Up</button>`}
-  </div></div></div>`;
+  </div><button class="renewal-debug-complete" data-debug-renewal-complete>Simulate Renewal Completed</button></div></div>`;
  }
  let html=renewalBaseSheet();
  if(modal?.type==='buy'&&modal.number){
@@ -120,6 +120,7 @@ sheetHTML=function(){
 const renewalBaseBind=bind;
 bind=function(){
  renewalBaseBind();
+ $('[data-debug-renewal-complete]')?.addEventListener('click',()=>{const state=renewalCurrent();if(state){renewalDemoState.phase='completed';renewalDemoState.paid=state.target;}render()});
  const renew=$('[data-renew]');
  if(renew){renew.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();renewalCurrent();modal={type:'renewal'};render()},true);}
  $('[data-renewal-topup]')?.addEventListener('click',()=>{modal={type:'topup',previous:{type:'renewal'}};render()});
