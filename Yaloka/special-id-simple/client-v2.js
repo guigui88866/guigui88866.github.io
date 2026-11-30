@@ -116,7 +116,7 @@ sheetHTML=function(){
    <div class="renewal-line"><span class="renewal-progress-value"><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(progress)} / ${fmt(state.target)}</span></div>
    <div class="renewal-track"><span style="width:${pct}%"></span></div>
    ${state.phase==='completed'
-    ? `<div class="renewal-complete">✓ Renewal completed. Your Special ID has been extended by 30 days.</div><div class="renewal-copy">Next renewal starts in ${Math.max(0,validity-30)} days.</div>`
+    ? `<div class="renewal-complete">✓ Renewal completed. Your Special ID has been extended by 30 days.</div><div class="renewal-copy">The next free renewal starts when your Special ID has 30 days left.</div>`
     : `<div class="renewal-remaining-callout">Top up <strong><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(Math.max(0,state.target-state.paid))}</strong> more to extend your Special ID for another 30 days for free.</div><div class="renewal-copy">Once the target is reached, renewal is automatic. Excess top-up amount will not carry over.</div><button class="renewal-topup" data-renewal-topup>Top Up</button>`}
   </div><button class="renewal-debug-complete" data-debug-renewal-complete>Simulate Renewal Completed</button></div></div>`;
  }
