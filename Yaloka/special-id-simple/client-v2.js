@@ -55,6 +55,12 @@ bind=function(){baseBind();document.querySelectorAll("[data-search-grade]").forE
 window.addEventListener('storage',()=>{if(!submitting)render()});
 setInterval(()=>{if(!submitting&&!modal){SpecialDemo.read();render()}},30000);
 $('#phone').addEventListener('click',e=>{if(submitting){e.preventDefault();e.stopImmediatePropagation()}},true);
+$('#phone').addEventListener('click',e=>{
+ const renew=e.target.closest('[data-renew]');
+ if(!renew)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ renewalCurrent();modal={type:'renewal'};render();
+},true);
 tab='Unique ID';render();
 
 // Special ID free-renewal UI iteration. Keeps the latest grouped fuzzy-search client intact.
@@ -121,8 +127,7 @@ const renewalBaseBind=bind;
 bind=function(){
  renewalBaseBind();
  $('[data-debug-renewal-complete]')?.addEventListener('click',()=>{const state=renewalCurrent();if(state){renewalDemoState.phase='completed';renewalDemoState.paid=state.target;}render()});
- const renew=$('[data-renew]');
- if(renew){renew.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();renewalCurrent();modal={type:'renewal'};render()},true);}
+ // Renew is intercepted at the phone container in capture phase below to override legacy delegated purchase handlers.
  $('[data-renewal-topup]')?.addEventListener('click',()=>{modal={type:'topup',previous:{type:'renewal'}};render()});
  const topup=$('[data-topup]');
  if(topup&&modal?.type==='topup'&&modal.previous?.type==='renewal'){
