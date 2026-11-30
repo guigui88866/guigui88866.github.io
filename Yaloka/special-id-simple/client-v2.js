@@ -145,7 +145,7 @@ sheetHTML=function(){
   html=html.replace('<button data-debug="expiring">模拟临近到期</button>','<button data-debug="expiring">模拟临近到期</button><button data-debug="renewal-complete">模拟续期进度已满</button>');
  }
  if(modal?.type==='renewal'){
-  html=html.replace('class="renewal-debug-complete" data-debug-renewal-complete>Simulate Renewal Completed</button>','');
+  html=html.replace('<button class="renewal-debug-complete" data-debug-renewal-complete>Simulate Renewal Completed</button>','');
   if(renewalCurrent()?.phase==='completed'){
    html=html.replace('class="renewal-card"','class="renewal-card is-completed"');
    html=html.replace('class="renewal-muted">Completed','class="renewal-status-pill">✓ COMPLETED');
