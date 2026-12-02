@@ -107,8 +107,8 @@ const renewalBaseSheet=sheetHTML;
 sheetHTML=function(){
  if(modal?.type==='renewal'){
   const state=renewalCurrent(); if(!state)return '';
-  const completed=state.phase==='completed';
-  const waiting=state.phase==='waiting';
+  const completed=false;
+  const waiting=state.phase==='waiting'||state.phase==='completed';
   const pct=completed?100:Math.min(100,Math.floor(state.paid/state.target*100));
   const progress=completed?state.target:state.paid;
   const remaining=Math.max(0,state.target-state.paid);
@@ -116,7 +116,7 @@ sheetHTML=function(){
   const days=Math.floor(ms/864e5),hours=Math.floor(ms%864e5/36e5),minutes=Math.floor(ms%36e5/6e4),seconds=Math.floor(ms%6e4/1e3);
   const countdown=`Ends in <strong>${days}d ${hours}h ${minutes}m ${seconds}s</strong>`;
   return `<div class="overlay" data-overlay><div class="sheet renewal-sheet"><div class="handle"></div><div class="renewal-title">Free Renewal</div>
-   ${waiting?'<div class="renewal-state-note"><span class="renewal-status-pill">Not Started</span><p>Your free renewal task is not available yet.</p><small>The task will start when your Special ID has 30 days of validity remaining.</small></div>':completed?'<div class="renewal-completed-heading">✓ Renewal Completed</div>':`<div class="renewal-countdown-line">${countdown}</div>`}
+   ${waiting?'<div class="renewal-state-note"><span class="renewal-status-pill">Not Available Yet</span><p>Your free renewal benefit is not available yet.</p><small>Free renewal becomes available when your Special ID has 30 days left.</small></div>':completed?'<div class="renewal-completed-heading">✓ Renewal Completed</div>':`<div class="renewal-countdown-line">${countdown}</div>`}
    ${!waiting?`<div class="renewal-card ${completed?'is-completed':''}">
     <div class="renewal-progress-value"><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(progress)} / ${fmt(state.target)}</div>
     <div class="renewal-track"><span style="width:${pct}%"></span></div>
