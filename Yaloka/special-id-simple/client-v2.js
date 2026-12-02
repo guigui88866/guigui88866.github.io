@@ -64,14 +64,14 @@ $('#phone').addEventListener('click',e=>{
 tab='Unique ID';render();
 
 // Special ID free-renewal UI iteration. Keeps the latest grouped fuzzy-search client intact.
-let renewalDemoState={number:null,phase:'progress',paid:0};
+let renewalDemoState={number:null,phase:'progress',paid:0,deadline:Date.now()+30*864e5};
 function renewalCurrent(){
  const id=own(); if(!id)return null;
  const cfg=config(id.level); const target=Math.max(1,Math.round((cfg?.price||0)*30*0.5));
  if(renewalDemoState.number!==id.number){
-  renewalDemoState={number:id.number,phase:'progress',paid:0};
+  renewalDemoState={number:id.number,phase:'progress',paid:0,deadline:Date.now()+30*864e5};
  }
- return {id,target,paid:Math.min(renewalDemoState.paid,target),phase:renewalDemoState.phase};
+ return {id,target,paid:Math.min(renewalDemoState.paid,target),phase:renewalDemoState.phase,deadline:renewalDemoState.deadline};
 }
 (function(){
  const style=document.createElement('style');
@@ -106,19 +106,22 @@ const renewalBaseSheet=sheetHTML;
 sheetHTML=function(){
  if(modal?.type==='renewal'){
   const state=renewalCurrent(); if(!state)return '';
-  const validity=left()+(state.phase==='completed'?30:0);
-  const pct=state.phase==='completed'?100:Math.min(100,Math.floor(state.paid/state.target*100));
-  const progress=state.phase==='completed'?state.target:state.paid;
-  const taskDays=state.phase==='completed'?Math.max(0,validity-30):left();
-  return `<div class="overlay" data-overlay><div class="sheet renewal-sheet"><div class="handle"></div><div class="renewal-title">Renewal Progress</div><div class="renewal-card">
-   
-   <div class="renewal-line"><span class="renewal-label">Free Renewal</span>${state.phase==='completed'?'<span class="renewal-status-pill">✓ COMPLETED</span>':`<span class="renewal-countdown">${taskDays} Days Left</span>`}</div>
-   <div class="renewal-line"><span class="renewal-progress-value"><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(progress)} / ${fmt(state.target)}</span></div>
-   <div class="renewal-track"><span style="width:${pct}%"></span></div>
-   ${state.phase==='completed'
-    ? `<div class="renewal-complete">✓ Renewal completed. Your Special ID has been extended by 30 days.</div><div class="renewal-copy">The next free renewal starts when your Special ID has 30 days left.</div>`
-    : `<div class="renewal-remaining-callout">Top up <strong><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(Math.max(0,state.target-state.paid))}</strong> more to extend your Special ID for another 30 days for free.</div><div class="renewal-copy">Once the target is reached, renewal is automatic. Excess top-up amount will not carry over.</div><button class="renewal-topup" data-renewal-topup>Top Up</button>`}
-  </div><button class="renewal-debug-complete" data-debug-renewal-complete>Simulate Renewal Completed</button></div></div>`;
+  const completed=state.phase==='completed';
+  const waiting=state.phase==='waiting';
+  const pct=completed?100:Math.min(100,Math.floor(state.paid/state.target*100));
+  const progress=completed?state.target:state.paid;
+  const remaining=Math.max(0,state.target-state.paid);
+  const ms=Math.max(0,state.deadline-Date.now());
+  const days=Math.floor(ms/864e5),hours=Math.floor(ms%864e5/36e5),minutes=Math.floor(ms%36e5/6e4),seconds=Math.floor(ms%6e4/1e3);
+  const countdown=`Ends in <strong>${days}d ${hours}h ${minutes}m ${seconds}s</strong>`;
+  return `<div class="overlay" data-overlay><div class="sheet renewal-sheet"><div class="handle"></div><div class="renewal-title">Free Renewal</div>
+   ${waiting?'<div class="renewal-state-note"><span class="renewal-status-pill">Not Started</span><p>Your free renewal task is not available yet.</p><small>The task will start when your Special ID has 30 days of validity remaining.</small></div>':completed?'<div class="renewal-completed-heading">✓ Renewal Completed</div>':`<div class="renewal-countdown-line">${countdown}</div>`}
+   ${!waiting?`<div class="renewal-card ${completed?'is-completed':''}">
+    <div class="renewal-progress-value"><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(progress)} / ${fmt(state.target)}</div>
+    <div class="renewal-track"><span style="width:${pct}%"></span></div>
+    ${completed?`<div class="renewal-complete-banner">Your Special ID has been extended by <strong>30 days</strong> for free!</div><div class="renewal-copy renewal-next">The next free renewal starts when your Special ID has 30 days left.</div>`:`<div class="renewal-remaining-callout">Recharge <strong><span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(remaining)}</strong> more to get <strong>30</strong> extra days for free!</div><button class="renewal-topup" data-renewal-topup>Recharge</button>`}
+   </div>`:''}
+  </div></div>`;
  }
  let html=renewalBaseSheet();
  if(modal?.type==='buy'&&modal.number){
@@ -143,7 +146,7 @@ bind=function(){
 const renewalOriginalFinish=finishBuy;
 finishBuy=async function(snap){
  const before=own()?.number;const result=await renewalOriginalFinish(snap);const after=own()?.number;
- if(snap?.number&&after&&after!==before)renewalDemoState={number:after,phase:'progress',paid:0};
+ if(snap?.number&&after&&after!==before)renewalDemoState={number:after,phase:'progress',paid:0,deadline:Date.now()+30*864e5};
  return result;
 };
 
@@ -152,7 +155,7 @@ const renewalSheetWithDebug=sheetHTML;
 sheetHTML=function(){
  let html=renewalSheetWithDebug();
  if(modal?.type==='debug'){
-  html=html.replace('<button data-debug="expiring">模拟临近到期</button>','<button data-debug="expiring">模拟临近到期</button><button data-debug="renewal-complete">模拟续期进度已满</button>');
+  html=html.replace('<button data-debug="expiring">模拟临近到期</button>','<button data-debug="expiring">模拟临近到期</button><button data-debug="renewal-waiting">模拟续期等待开启</button><button data-debug="renewal-complete">模拟续期已完成</button>');
  }
  if(modal?.type==='renewal'){
   html=html.replace('<button class="renewal-debug-complete" data-debug-renewal-complete>Simulate Renewal Completed</button>','');
@@ -166,7 +169,7 @@ sheetHTML=function(){
 };
 const renewalDebugStateBase=debugState;
 debugState=function(mode){
- if(mode==='renewal-complete'){
+ if(mode==='renewal-waiting'){\n  const state=renewalCurrent();if(!state){showToast('请先模拟一个已生效的靓号。');return}\n  renewalDemoState.phase='waiting';modal={type:'renewal'};render();return;\n }\n if(mode==='renewal-complete'){
   const state=renewalCurrent();
   if(!state){showToast('请先模拟一个已生效的靓号。');return}
   renewalDemoState.phase='completed';
@@ -178,3 +181,22 @@ debugState=function(mode){
  renewalDebugStateBase(mode);
 };
 (function(){const style=document.createElement('style');style.textContent='.renewal-card.is-completed{border:1px solid #eee5f5;background:linear-gradient(145deg,#fff,#fbf8ff);box-shadow:none}.renewal-status-pill{display:inline-flex;align-items:center;border-radius:20px;padding:5px 9px;background:#e1f5e9;color:#247a4b;font-size:10px;font-weight:750;letter-spacing:.2px}.renewal-complete-banner{display:flex;align-items:flex-start;gap:8px;padding:10px;border-radius:10px;background:#e8f7ee;color:#26794b;font-size:12px;line-height:1.5;font-weight:650}';document.head.appendChild(style)})();
+
+(function(){const style=document.createElement('style');style.textContent=`
+.renewal-title{margin-bottom:8px}
+.renewal-countdown-line{text-align:center;color:#89838f;font-size:12px;margin:0 0 14px}
+.renewal-countdown-line strong{color:#d69a32;font-weight:800;font-variant-numeric:tabular-nums}
+.renewal-card{gap:13px}
+.renewal-progress-value{font-size:19px;font-weight:750;color:#30273d;font-variant-numeric:tabular-nums}
+.renewal-remaining-callout{border-left:0;text-align:left;background:#fcf5e6;color:#88601f;border-radius:10px;padding:12px}
+.renewal-remaining-callout strong{color:#d69a32;font-weight:800}
+.renewal-topup{background:linear-gradient(105deg,#ba85f3,#9c64df)}
+.renewal-completed-heading{text-align:center;color:#299a68;font-size:13px;font-weight:700;margin:0 0 14px}
+.renewal-complete-banner{display:block;background:#eff8f2;color:#52745e;padding:12px;border-radius:10px;font-size:12px;line-height:1.55}
+.renewal-complete-banner strong{color:#299a68}
+.renewal-next{border-top:1px solid #eee7f2;padding-top:10px}
+.renewal-state-note{background:#faf8fc;border-radius:14px;padding:18px 15px;margin-top:6px;text-align:center}
+.renewal-state-note p{font-size:14px;font-weight:650;color:#30273d;margin:14px 0 7px}
+.renewal-state-note small{display:block;color:#82798d;font-size:12px;line-height:1.6}
+`;document.head.appendChild(style)})();
+setInterval(()=>{if(modal?.type==='renewal'&&renewalCurrent()?.phase==='progress'){const line=$('.renewal-countdown-line');const state=renewalCurrent();if(line&&state){const ms=Math.max(0,state.deadline-Date.now());line.innerHTML='Ends in <strong>'+Math.floor(ms/864e5)+'d '+Math.floor(ms%864e5/36e5)+'h '+Math.floor(ms%36e5/6e4)+'m '+Math.floor(ms%6e4/1e3)+'s</strong>';}}},1000);
