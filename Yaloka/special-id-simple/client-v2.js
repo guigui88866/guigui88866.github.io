@@ -126,7 +126,7 @@ sheetHTML=function(){
  let html=renewalBaseSheet();
  if(modal?.type==='buy'&&modal.number){
   const level=modal.level,target=Math.max(1,Math.round((config(level)?.price||0)*30*0.5));
-  const note=`<div class="renewal-purchase-info"><strong>Special ID Validity &amp; Free Renewal</strong><ol><li>Top up <span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(target)} during the renewal period to automatically extend your Special ID for another 30 days for free.</li><li>If the renewal requirement is not met before expiration, your Special ID will expire and be released.</li></ol></div>`;
+  const note=`<div class="renewal-purchase-info"><strong>How to Renew</strong><div>Recharge <span class="renewal-coin-icon" aria-hidden="true">🪙</span>${fmt(target)} during the renewal period to get <strong>30</strong> extra days for free.</div></div>`;
   html=html.replace('</div><div class="sheet-foot">','</div>'+note+'<div class="sheet-foot">');
  }
  return html;
