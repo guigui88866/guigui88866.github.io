@@ -169,7 +169,11 @@ sheetHTML=function(){
 };
 const renewalDebugStateBase=debugState;
 debugState=function(mode){
- if(mode==='renewal-waiting'){\n  const state=renewalCurrent();if(!state){showToast('请先模拟一个已生效的靓号。');return}\n  renewalDemoState.phase='waiting';modal={type:'renewal'};render();return;\n }\n if(mode==='renewal-complete'){
+ if(mode==='renewal-waiting'){
+  const state=renewalCurrent();if(!state){showToast('请先模拟一个已生效的靓号。');return}
+  renewalDemoState.phase='waiting';modal={type:'renewal'};render();return;
+ }
+ if(mode==='renewal-complete'){
   const state=renewalCurrent();
   if(!state){showToast('请先模拟一个已生效的靓号。');return}
   renewalDemoState.phase='completed';
