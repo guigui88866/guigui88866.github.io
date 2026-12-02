@@ -97,6 +97,7 @@ function renewalCurrent(){
  .renewal-topup{width:100%;border:0;border-radius:22px;padding:12px;background:linear-gradient(105deg,#ba85f3,#9c64df);color:white;font-weight:700}.renewal-debug-complete{width:100%;margin-top:10px;padding:9px 12px;border:1px dashed #b9a6c8;border-radius:10px;background:#fff;color:#8a7898;font-size:11px;font-weight:600}
  .renewal-purchase-info{border:1px solid #eee5f2;background:#fbf8fd;border-radius:12px;padding:12px 13px;margin:0 0 15px;color:#675471;font-size:11px;line-height:1.6}
  .renewal-purchase-info strong{display:block;font-size:13px;color:#513963;margin-bottom:7px}
+ .renewal-purchase-info div strong{display:inline;font-size:inherit;color:#d69a32;margin:0}
  .renewal-purchase-info ol{padding-left:17px;margin:0;display:grid;gap:5px}
  .renewal-purchase-info .renewal-excess{border-top:1px solid #eee5f2;padding-top:7px;margin-top:8px;color:#8d7d98;font-size:10px}
  `;
