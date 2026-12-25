@@ -46,7 +46,7 @@ data.Interaction.push('LUDO','UNO','DOMINO');render();
 </style>
 <script>
 const main=document.querySelector('main');const base=document.createElement('div');base.className='room-base';main.prepend(base);
-const area=document.createElement('div');area.className='game-area';area.textContent='游戏区域';main.append(area);
+const area=document.createElement('div');area.className='game-area';area.textContent='安全区域';main.append(area);
 const modal=document.createElement('div');modal.className='game-confirm';modal.innerHTML='<div class="confirm-card" role="dialog" aria-modal="true" aria-label="Start game confirmation"><p></p><div class="confirm-actions"><button class="cancel">Cancel</button><button class="confirm">Confirm</button></div></div>';main.append(modal);
 let pendingGame=null,currentGame=null,returnFocus=null;
 const gameNames=new Set(['Lucky Bag','Dice','Mora','777','PK','LUDO','UNO','DOMINO']);
@@ -104,6 +104,7 @@ function syncCleanBacking(){cleanBacking.style.display=area.style.display==='fle
 <script>
 const expandChat=document.createElement('button');expandChat.className='chat-expand';expandChat.setAttribute('aria-label','Expand public chat');expandChat.setAttribute('aria-expanded','false');const expandSvg='<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';const collapseSvg='<svg viewBox="0 0 24 24"><path d="M20 4l-7 7m0-6v6h6M4 20l7-7m-6 0h6v6"/></svg>';expandChat.innerHTML=expandSvg;chatReflow.querySelector('.chat-tabs').append(expandChat);expandChat.onclick=()=>{const expanded=chatReflow.classList.toggle('expanded');gameFeed.classList.toggle('expanded',expanded);expandChat.innerHTML=expanded?collapseSvg:expandSvg;expandChat.setAttribute('aria-expanded',String(expanded));expandChat.setAttribute('aria-label',expanded?'Collapse public chat':'Expand public chat')};
 </script><style>.seat-count{flex:0 0 40px;height:46px;margin-left:8px;border-radius:8px;gap:3px;font-size:10px}.seat-count svg{width:18px;height:18px}</style><style>.game-seats{height:72px}.game-area{top:200px}.game-toolbar{top:205px}.chat-reflow{top:590px}.game-feed.game-active{top:634px}.chat-reflow.expanded{top:390px}.game-feed.game-active.expanded{top:435px}</style></html>
+
 
 
 
