@@ -115,7 +115,16 @@ function syncRoleControls(){exitGame.style.display=window.demoRoomRole==='user'?
 <script>
 joinButton.textContent='模拟加入游戏';joinButton.setAttribute('aria-label','模拟第三方游戏组件加入流程');const vendorNote=document.createElement('div');vendorNote.className='vendor-component-note';vendorNote.textContent='第三方游戏组件 · 此处仅模拟加入流程';area.append(vendorNote);
 const oldRoomPreview=previewSwitch.children[0].onclick;previewSwitch.children[0].onclick=()=>{oldRoomPreview();if(!joinedGame)joinButton.textContent='模拟加入游戏'};
+</script><style>.game-toolbar .game-collapse{margin-left:auto}.game-toolbar .game-exit{margin-left:0}.game-widget{position:absolute;right:14px;bottom:172px;width:58px;min-height:66px;border:1px solid #e2ba6c90;border-radius:13px;background:#2b1d3be8;color:#fff;z-index:2;display:none;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:5px;cursor:pointer}.game-widget .icon{transform:scale(.85)}.game-widget-label{font:9px Arial}.game-collapsed .game-area,.game-collapsed .game-toolbar,.game-collapsed .game-seats,.game-collapsed .game-room-backing,.game-collapsed .chat-reflow{display:none!important}.game-collapsed .game-feed{top:auto!important;bottom:120px;max-height:130px;z-index:2}.game-collapsed .game-widget{display:flex}</style>
+<script>
+const collapseButton=document.createElement('button');collapseButton.className='game-collapse';collapseButton.setAttribute('aria-label','Minimize game');collapseButton.innerHTML='<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';toolbar.insertBefore(collapseButton,exitGame);
+const gameWidget=document.createElement('button');gameWidget.className='game-widget';gameWidget.setAttribute('aria-label','Expand current game');main.append(gameWidget);
+function refreshGameWidget(){gameWidget.innerHTML='';const tool=Array.from(document.querySelectorAll('.party-float .tool')).find(b=>b.querySelector('.label').textContent===currentGame);if(tool)gameWidget.append(tool.querySelector('.icon').cloneNode(true));const label=document.createElement('span');label.className='game-widget-label';label.textContent=currentGame||'Game';gameWidget.append(label)}
+collapseButton.onclick=()=>{refreshGameWidget();main.classList.add('game-collapsed')};gameWidget.onclick=()=>main.classList.remove('game-collapsed');
+new MutationObserver(()=>{if(area.style.display!=='flex')main.classList.remove('game-collapsed')}).observe(area,{attributes:true,attributeFilter:['style']});
+main.addEventListener('click',e=>{if(e.target.closest('.party-float .tool')&&!window.demoPKActive&&window.demoRoomRole!=='user')main.classList.remove('game-collapsed')});
 </script></html>
+
 
 
 
