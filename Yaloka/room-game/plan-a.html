@@ -127,7 +127,11 @@ main.addEventListener('click',e=>{if(e.target.closest('.party-float .tool')&&!wi
 <script>
 collapseButton.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M2 18l4-4-3-1 8-1-1 8-1-3-4 4zM22 6l-4 4 3 1-8 1 1-8 1 3 4-4z"/></svg>';
 const widgetStack=document.createElement('div');widgetStack.className='room-widgets';main.append(widgetStack);widgetStack.append(gameWidget);[['red','红包'],['rocket','火箭'],['banner','活动 Banner']].forEach(([type,label])=>{const b=document.createElement('button');b.className='room-widget-item room-widget-'+type;b.setAttribute('aria-label',label);b.onclick=()=>{const t=document.querySelector('.toast');t.textContent=label+' · Preview only';t.style.display='block';clearTimeout(window.timer);window.timer=setTimeout(()=>t.style.display='none',1200)};widgetStack.append(b)});
+</script><style>.game-toolbar .game-collapse{background:transparent!important;border:0;box-shadow:none}.game-collapse svg{width:22px;height:22px}.room-widgets .game-widget{width:48px;min-height:48px;height:48px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;gap:0}.game-widget .game-widget-label{display:none}.game-widget .icon{transform:scale(1);margin:0}</style>
+<script>
+collapseButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l7-7m-5 0h5v5M21 3l-7 7m0-5v5h5"/></svg>';
 </script></html>
+
 
 
 
