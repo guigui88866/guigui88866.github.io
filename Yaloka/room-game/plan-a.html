@@ -130,7 +130,11 @@ const widgetStack=document.createElement('div');widgetStack.className='room-widg
 </script><style>.game-toolbar .game-collapse{background:transparent!important;border:0;box-shadow:none}.game-collapse svg{width:22px;height:22px}.room-widgets .game-widget{width:48px;min-height:48px;height:48px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;gap:0}.game-widget .game-widget-label{display:none}.game-widget .icon{transform:scale(1);margin:0}</style>
 <script>
 collapseButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l7-7m-5 0h5v5M21 3l-7 7m0-5v5h5"/></svg>';
+</script><style>main.game-expanded .room-widget-item{display:none}main.game-expanded .room-widgets{pointer-events:none}main.game-expanded .game-widget{display:none}main.game-collapsed .room-widget-item{display:block}</style>
+<script>
+function syncExpandedLayers(){main.classList.toggle('game-expanded',area.style.display==='flex'&&!main.classList.contains('game-collapsed'))}new MutationObserver(syncExpandedLayers).observe(main,{attributes:true,attributeFilter:['class']});new MutationObserver(syncExpandedLayers).observe(area,{attributes:true,attributeFilter:['style']});syncExpandedLayers();
 </script></html>
+
 
 
 
